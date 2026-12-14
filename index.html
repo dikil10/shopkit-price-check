@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>小店工具间 · 价表检查器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#1b3632;font:16px/1.65 system-ui,sans-serif}main{width:min(950px,92%);margin:5vh auto}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b3c9bf;padding-bottom:12px}header b{letter-spacing:.13em}small{color:#47655f}h1{font-size:clamp(26px,4vw,40px);line-height:1.3;margin:30px 0 8px}p{margin:0 0 20px}section{padding:clamp(14px,3vw,26px);background:#fff;border-radius:14px;margin:16px 0;border:1px solid #d4ded5}textarea{display:block;width:100%;padding:14px;border:1px solid #9db4ad;border-radius:8px;font:16px/1.8 monospace;white-space:pre;tab-size:12;background:#fafcf9;color:#163931;margin:12px 0 18px;resize:vertical}button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:8px;padding:9px 15px;color:#11584c;background:#eaf3ef}button:first-child{color:white;background:#126052}button:hover{filter:brightness(.94)}button:focus-visible,textarea:focus-visible{outline:3px solid #d78d28}div{display:flex;gap:9px;flex-wrap:wrap}h2{font-size:20px;margin:0}ol{margin:10px 0 0;padding:0;list-style:none}li{padding:9px 0;border-top:1px dashed #ddd;overflow-wrap:anywhere}li b{color:#98401c;display:inline-block;min-width:90px}footer{font-size:14px;color:#486058}
+</style>
+<main>
+<header><b>小店工具间</b><small>免费版　/　离线运行</small></header>
+<h1>印价签前，先查一遍价表</h1>
+<p>从 Excel 或 WPS 复制连续四列，不含表头。粘贴后，按原表行号找出漏填、错价格式和重复货号。</p>
+<section>
+<label for="data"><b>品名　·　单价（元）　·　单位　·　货号</b></label>
+<textarea id="data" rows="6" spellcheck="false" autocomplete="off" placeholder="粘贴四列数据，或点下方的「试用示例」"></textarea>
+<div><button id="run">检查价表</button><button id="try">试用示例</button><button id="reset">清空</button></div>
+</section>
+<section aria-live="polite"><h2 id="status">等待粘贴</h2><ol id="issues"></ol></section>
+<footer>每批最多 1,200 行。按制表符分列，空行跳过。货号按文本精确匹配，请保留前导零。<br>检查仅覆盖格式和重复货号，实际售价与商品信息仍需人工核对。页面不上传或保存数据。</footer>
+</main>
+<script>
+'use strict';
+function check(raw){
+  const lines=raw.replace(/\r\n?/g,'\n').replace(/\n+$/,'').split('\n');
+  if(lines.length>1200) return {title:'超过 1,200 行，请分批检查',issues:[]};
+  const issues=[],seen=new Map();
+  let count=0;
+  lines.forEach((line,i)=>{
+    if(!line.trim())return;
+    count++;
+    const row=i+1, cols=line.split('\t').map(s=>s.trim());
+    if(cols.length!==4){issues.push([row,'读到 '+cols.length+' 列，请从表格中复制完整四列']);return}
+    const [name,price,unit,sku]=cols, reasons=[];
+    if(!name||name.length>12)reasons.push('品名须为 1 至 12 个字符');
+    if(!/^\d{1,5}(\.\d{1,2})?$/.test(price))reasons.push('单价须为 1 至 5 位整数，可带 1 至 2 位小数，如 9.90');
+    if(!unit||unit.length>5)reasons.push('单位须为 1 至 5 个字符');
+    if(!sku||sku.length>12)reasons.push('货号须为 1 至 12 个字符');
+    if(sku){
+      if(seen.has(sku)) reasons.push('货号 '+sku+' 与第 '+seen.get(sku)+' 行重复');
+      else seen.set(sku,row);
+    }
+    if(reasons.length)issues.push([row,reasons.join('；')]);
+  });
+  return {title:count?'已检查 '+count+' 行，'+(issues.length?issues.length+' 行需要修改':'未发现格式或重复货号问题'):'等待粘贴',issues};
+}
+const byId=id=>document.getElementById(id),input=byId('data');
+function render(result){
+  byId('status').textContent=result.title;
+  const list=byId('issues');
+  list.replaceChildren();
+  for(const [row,why] of result.issues){
+    const li=document.createElement('li'),tag=document.createElement('b');
+    tag.textContent='第 '+row+' 行';
+    li.append(tag,why);
+    list.append(li);
+  }
+}
+byId('run').onclick=()=>render(check(input.value));
+byId('try').onclick=()=>{
+  if(input.value.trim()&&!confirm('用示例替换当前内容？'))return;
+  input.value='蓝莓\t13.90\t盒\t001\n脐橙\t7.5元\t斤\t002\n香梨\t5.60\t斤\t001\n青提\t9.90\t\t004';
+  render(check(input.value));
+};
+byId('reset').onclick=()=>{input.value='';render(check(''));input.focus()};
+input.oninput=()=>render({title:input.value.trim()?'内容已改动，请点击检查价表':'等待粘贴',issues:[]});
+</script>
+</html>

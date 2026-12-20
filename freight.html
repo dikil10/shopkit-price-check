@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>运费复核 · 小店工具间</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#173a33;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1170px;padding:0 28px 42px;margin:auto}
+header,nav,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}
+header{border-bottom:1px solid #cdd7cf;padding:19px 0 16px;margin-bottom:22px}
+header b{font-size:16px;letter-spacing:1px}span.icon{display:inline-grid;place-items:center;vertical-align:middle;background:#174f42;border-radius:8px;width:32px;height:32px;color:#e2f9be;margin-right:10px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #b9ccc3;background:#fff;border-radius:8px;padding:8px 15px}
+button,summary{cursor:pointer;font-weight:600}button:hover{border-color:#0b795e;background:#eef6eb}button.main{background:#125644;color:white;border:1px solid #125644}button.main:hover{background:#093c31}
+:focus-visible{outline:3px solid #cf802a;outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:30px;line-height:1.45;letter-spacing:.5px}h2{font-size:19px}h3{font-size:16px}
+.mute,small,footer{font-size:13px;color:#526962}.tag,.mark{font-size:13px;padding:4px 9px;border-radius:5px;background:#e4eee6;color:#265b49;white-space:nowrap}.tag{background:#fff0ca;color:#7b4818;margin-left:9px;vertical-align:middle;display:inline-block}.mark.ask{background:#ffefce;color:#824610}
+.panel,details{background:white;border:1px solid #d9e0d8;border-radius:14px;margin:18px 0;overflow:hidden}
+details{padding:14px 20px}summary{font-size:16px}summary small{font-weight:400;margin-left:9px}
+.grid{display:grid;grid-template-columns:2fr 3fr;gap:15px;margin:14px 0}
+textarea{display:block;width:100%;resize:vertical;font:14px/1.7 Consolas,monospace;padding:9px;margin:6px 0;white-space:pre;tab-size:3}
+#problem{white-space:pre-wrap;color:#922e18;background:#ffede5;padding:12px;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
+.band{background:#103f36;color:#f9fff9;padding:20px 26px;border-radius:14px;margin:17px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.stat+.stat{border-left:1px solid #426358;padding-left:26px}
+.stat p,.stat small{color:#d0e6dc}.stat b{font-size:32px;display:block;letter-spacing:.3px;line-height:1.45;overflow-wrap:anywhere}.stat:last-child b{color:#e4f4a2}
+.band>p{padding-top:12px;margin-top:15px;border-top:1px solid #426358;font-size:14px;color:#ebf4d6}
+.panel>.row{padding:16px 20px 12px}nav{gap:5px}nav button{font-size:13px;padding:5px 12px;border-color:transparent}nav [aria-pressed=true]{background:#e4efe6;color:#104c3d;border-color:#d5e6d9}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;min-width:890px}td,th{text-align:right;padding:12px 10px;white-space:nowrap;border-top:1px solid #e5ebe6}
+th{font-size:13px;font-weight:500;background:#f5f7f3;color:#47655c}th:first-child,td:first-child,td:nth-last-child(-n+2),th:nth-last-child(-n+2){text-align:left}
+td:first-child,th:first-child{padding-left:20px;max-width:154px;white-space:normal;overflow-wrap:anywhere}
+td:last-child{max-width:198px;white-space:normal;overflow-wrap:anywhere;font-size:13px;color:#526962;padding-right:16px}
+.up{color:#964609}.down{color:#156884}.foot{padding:12px 20px;border-top:1px solid #e5ebe6}
+.queue{padding:17px 20px}.item{border-top:1px solid #e3e9e2;padding:11px 0 0;margin-top:11px;display:grid;grid-template-columns:155px 1fr;gap:14px}.item p{overflow-wrap:anywhere}.item b{margin-right:8px}
+footer{margin-top:20px} [hidden]{display:none!important}
+@media(max-width:830px){main{padding:0 14px 34px}.grid{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border:0;padding:0}.stat+.stat:not(:nth-child(3)){padding-left:14px}.stat b{font-size:25px}.item{grid-template-columns:1fr;gap:4px}.band{padding:15px}h1{font-size:24px}.panel>.row,.queue,details{padding:14px}.stat small{font-size:12px}summary small{display:block;margin:5px 0 0}header{margin-bottom:14px}.actions{gap:7px}button{padding:7px 11px}}
+@page{size:A4 landscape;margin:12mm}
+@media print{body{background:#fff;color:black;font-size:10pt}main{padding:0;max-width:none}header,nav,details,.actions,#problem{display:none}h1{font-size:18pt}.band{background:white;color:black;border:1px solid #999;padding:10px 15px}.stat p,.stat small,.band>p,.stat:last-child b{color:black}.stat b{font-size:18pt}.panel,.scroll{overflow:visible}.panel{border:none}table{min-width:0;font-size:9pt}td,th{padding:6px}td:last-child{max-width:170px}tr,.item{break-inside:avoid}thead{display:table-header-group}tr[hidden]{display:table-row!important}.queue{padding:4px 0}.panel>.row{padding-left:0}}
+@media print{
+  .stats{grid-template-columns:repeat(4,1fr)}.stat:nth-child(n+2){padding-left:14px;border-left:1px solid #999}
+  #result>.row{display:none}.band{margin:9px 0}.band>p{margin-top:6px;padding-top:6px}
+  .panel{margin:8px 0}.panel>.row,.foot{padding:5px 0}.item{grid-template-columns:145px 1fr;gap:10px;padding-top:5px;margin-top:5px}
+  footer{margin-top:7px;font-size:9pt}.tag,.mark{color:#333;border:1px solid #ccc;padding:2px 5px}
+  h1{font-size:17pt}h2{font-size:13pt}h3{font-size:11pt}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b><span class="icon" aria-hidden="true">↳</span>小店工具间</b><span class="mute">离线运行　·　不上传数据　·　刷新即重置</span></header>
+<div class="row"><div><h1>快递运费复核<span class="tag" id="badge">虚构演示</span></h1><p class="mute">按入账日算本月收支，按运单查跨月差异。金额单位为元。</p></div>
+<div class="actions"><button id="reset">恢复示例</button><button id="empty" class="main">用自己的表</button></div></div>
+<details id="edit"><summary>查看或修改两张表 <small>从 Excel 或 WPS 粘贴，含表头，每行一条记录</small></summary>
+<p style="margin-top:12px">每次只核对一个店铺、一家承运商。提供截至所选月末的相关历史流水，勿混入其他月份的无关运单。仅用代号，先将编号列设为文本。</p>
+<div class="grid">
+<label>① 发货预估　<small>每单一行</small><textarea id="est" rows="7" spellcheck="false" autocomplete="off" wrap="off"></textarea><small>运单代号、发货日、预估。预估允许留空。</small></label>
+<label>② 费用流水　<small>每笔有唯一流水号</small><textarea id="bill" rows="7" spellcheck="false" autocomplete="off" wrap="off"></textarea><small>运单代号、入账日、流水号、项目、金额、凭证。项目限首扣、补扣、退款。全部填正数，退款自动减去。凭证填非敏感索引，缺失留空。</small></label>
+</div>
+<p class="mute">日期用 YYYY-MM-DD。勿含小计行、合并单元格或单元格内换行。标题和顺序须与示例一致，制表符分列。上限 100 个运单、300 条流水。行号从表头第 1 行算起。</p>
+<div class="actions" style="margin-top:12px"><label>入账月 <input id="month" type="month" required min="1900-01" max="9999-12"></label><button id="calc" class="main">开始复核</button><button id="clear">清空内容</button></div>
+</details>
+<div role="alert" id="problem" hidden></div>
+<noscript>请在本机浏览器启用 JavaScript 后使用。</noscript>
+<section id="result" hidden>
+<div class="band" aria-live="polite"><div class="stats" id="stats"></div><p id="tips"></p></div>
+<section class="panel"><div class="row"><h2>运单明细</h2><nav aria-label="筛选明细"><button id="all" aria-pressed="true">全部</button><button id="pending" aria-pressed="false">只看待查</button></nav></div>
+<div class="scroll" tabindex="0" aria-label="运单明细，可横向滚动"><table><thead><tr><th>运单</th><th>预估</th><th>首扣</th><th>补扣</th><th>退款</th><th>累计净额</th><th>差额</th><th>本月净额</th><th>复核提示</th><th>原表行号</th></tr></thead><tbody id="lines"></tbody></table></div>
+<p class="foot mute">累计净额 = 首扣 + 补扣 − 退款。差额 = 累计净额 − 预估。缺任一侧时用「—」表示无法比较。正负差额可相互抵消，不能直接认定为损失或应收款。</p></section>
+<section class="panel queue"><div class="row"><h2>待查清单</h2><small>按原因分组，同一运单可能出现多次</small></div><div id="tasks"></div></section>
+<div class="row"><small>打印包含全部运单和待查清单。打印前请检查代号与浏览器页眉页脚。</small><button id="print" class="main">打印全部 / 存为 PDF</button></div>
+</section>
+<footer>仅按所给记录汇总，未核验凭证内容或历史完整性。未重算合同费率。凭证栏非空仅代表已填索引。工具由 AI 辅助开发，提交反馈请使用虚构数据。</footer>
+</main>
+<script>
+'use strict';
+const H1='运单代号\t发货日\t预估', H2='运单代号\t入账日\t流水号\t项目\t金额\t凭证';
+const sample={
+  month:'2026-12',
+  estimates:[H1,'A01\t2026-11-28\t8','A02\t2026-11-29\t8','A03\t2026-12-01\t6','A04\t2026-12-03\t6'].join('\n'),
+  entries:[H2,'A01\t2026-11-29\tF001\t首扣\t8\t扣01','A02\t2026-11-30\tF002\t首扣\t8\t扣02',
+  'A01\t2026-12-01\tF003\t补扣\t2\t保价03','A02\t2026-12-02\tF004\t退款\t2\t退04',
+  'A03\t2026-12-02\tF005\t首扣\t6\t扣05','A03\t2026-12-04\tF006\t补扣\t4\t',
+  'A04\t2026-12-03\tF007\t首扣\t6\t扣07','A04\t2026-12-06\tF008\t退款\t2\t',
+  'A04\t2026-12-08\tF009\t退款\t2\t','A05\t2026-12-09\tF010\t首扣\t7\t扣10'].join('\n')
+};
+const money=n=>n==null?'—':(n/100).toFixed(2);
+const signed=n=>n>0?'+'+money(n):money(n);
+function fail(reason){throw new Error(reason)}
+function parseRows(raw,heading,cap,label,fn){
+  if(raw.length>150000)fail(label+'内容过长，请先拆分。');
+  const lines=raw.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+  const cols=heading.split('\t').length;
+  if(lines[0].trim()!==heading)fail(label+'表头或顺序不符。请按示例粘贴，含表头并用制表符分列。');
+  let count=0;
+  lines.slice(1).forEach((line,i)=>{
+    if(!line.trim())return;
+    const row=i+2, labelRow=label+'第 '+row+' 行';
+    if(++count>cap)fail(label+'超过 '+cap+' 条记录。请先分批。');
+    let fields=line.split('\t').map(a=>a.trim());
+    if(fields.length===cols-1)fields.push('');
+    if(fields.length!==cols)fail(labelRow+'列数不符，应有 '+cols+' 列。');
+    fn(fields,row,labelRow);
+  });
+}
+function cents(s,pos,positive){
+  if(!/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(s))fail(pos+'金额格式不符。请填写最多 8 位整数、2 位小数的非负数，不带单位或千分符。退款也填正数。');
+  const [a,b='']=s.split('.');
+  const n=Number(a)*100+Number(b.padEnd(2,'0'));
+  if(positive&&!n)fail(pos+'流水金额须大于零。');
+  return n;
+}
+function checkCode(code,pos){
+  if(!/^[\p{L}\p{N}_-]{1,48}$/u.test(code)||/^\d+e\d+$/i.test(code)) fail(pos+'代号或流水号须为 1 至 48 位文字、数字、下划线或短横线。请检查科学计数法。');
+}
+function reconcile({month,estimates,entries}){
+  if(!/^(?:19\d\d|[2-9]\d{3})-(0[1-9]|1[0-2])$/.test(month))fail('请选择入账月。');
+  const orders=new Map(),refs=new Map(),groups=new Map();
+  function get(id,date,pos){
+    checkCode(id,pos);
+    if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<'1900-01-01'||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)fail(pos+'日期无效，请用 YYYY-MM-DD。');
+    if(date.slice(0,7)>month)fail(pos+'日期晚于入账月。请调整月份或移除后续记录。');
+    if(!orders.has(id))orders.set(id,{id,est:null,row:null,fees:[],cost:{首扣:0,补扣:0,退款:0},current:0,flags:[]});
+    if(orders.size>100)fail('合并两张表后运单超过 100 个。请按运单分批。');
+    return orders.get(id);
+  }
+  parseRows(estimates,H1,100,'预估表',([id,date,val],row,pos)=>{
+    const o=get(id,date,pos);
+    if(o.row)fail(pos+'与第 '+o.row+' 行的运单重复，未计算。');
+    o.row=row;o.date=date;o.est=val===''?null:cents(val,pos,false);
+  });
+  parseRows(entries,H2,300,'流水表',([id,date,ref,type,val,proof],row,pos)=>{
+    const o=get(id,date,pos);checkCode(ref,pos);
+    if(refs.has(ref))fail(pos+'与第 '+refs.get(ref)+' 行流水号重复，未计算。请先核实。');
+    refs.set(ref,row);
+    if(!Object.hasOwn(o.cost,type))fail(pos+'项目应为首扣、补扣或退款。');
+    if(proof.length>64)fail(pos+'凭证索引超过 64 个字符。请仅填写脱敏代号。');
+    const amount=cents(val,pos,true);
+    o.fees.push({row,date,type,amount,proof});
+    o.cost[type]+=amount;
+    if(date.slice(0,7)===month)o.current+=(type==='退款'?-amount:amount);
+  });
+  if(!orders.size)fail('请先粘贴数据。');
+  const rows=Array.from(orders.values());
+  const total={all:0,current:0,est:0,net:0,pairs:0,pending:0,diff:0};
+  for(const o of rows){
+    const {首扣:first,补扣:extra,退款:refund}=o.cost;
+    o.net=o.fees.length?first+extra-refund:null;
+    o.delta=null;
+    total.all+=o.net??0; total.current+=o.current;
+    if(o.net!==null&&o.est!==null){
+      o.delta=o.net-o.est;total.pairs++;total.net+=o.net;total.est+=o.est;
+      if(o.delta!==0)total.diff++;
+    }
+    function flag(name,action){
+      o.flags.push(name);
+      if(!groups.has(name))groups.set(name,[]);
+      groups.get(name).push({id:o.id,action});
+    }
+    if(!o.row)flag('缺发货记录','回查上期出库表与店铺归属，确认预估。流水第 '+o.fees.map(f=>f.row).join('、')+' 行。');
+    else if(o.est===null)flag('缺预估金额','补齐预估表第 '+o.row+' 行的预估金额。');
+    if(!o.fees.length)flag('未见扣费','核实预估表第 '+o.row+' 行是否已发出、是否在下一账期入账。');
+    else {
+      if(!first)flag('未见首扣','查回上期首扣后再判断累计差额。');
+      if(o.fees.filter(f=>f.type==='首扣').length>1)flag('多笔首扣','对照原交易号核实是否拆单或重复入账。');
+      if(o.net<0)flag('退款超出扣费','核对退款归属和更早账期的扣费。');
+      if(o.date&&o.fees.some(f=>f.date<o.date))flag('入账早于发货','检查预扣、日期和代号是否正确。');
+      const repeated=new Map();
+      for(const f of o.fees.filter(f=>f.type!=='首扣')){
+        const key=f.type+' '+money(f.amount)+' 元';
+        if(!repeated.has(key))repeated.set(key,[]);
+        repeated.get(key).push(f.row);
+      }
+      const suspicious=[...repeated].filter(([,lines])=>lines.length>1);
+      if(suspicious.length)flag('同额多笔',suspicious.map(([k,v])=>k+'，流水第 '+v.join('、')+' 行').join('；')+'。按不同流水号保留，核对原交易号后再判断是否重复。');
+      const missing=o.fees.filter(f=>!f.proof||/^(?:无|暂无|缺|待补|[-—/]|N\/?A|NULL|0)$/i.test(f.proof));
+      if(missing.length)flag('缺凭证',missing.map(f=>f.type+'第 '+f.row+' 行').join('、')+'。请补计费明细、称重记录或退款凭证。');
+      if(first&&o.est!==null&&first!==o.est)flag('首扣与预估不同','查首扣计费明细，对照仓库预估依据。');
+    }
+    if(o.flags.length)total.pending++;
+  }
+  return {rows,total,groups};
+}
+const el=id=>document.getElementById(id);
+function add(parent,tag,value,cls=''){
+  const e=document.createElement(tag);e.className=cls;e.textContent=value;parent.append(e);return e;
+}
+function filter(only){
+  for(const tr of el('lines').children)tr.hidden=only&&tr.dataset.pending!=='yes';
+  el('all').setAttribute('aria-pressed',String(!only));
+  el('pending').setAttribute('aria-pressed',String(only));
+}
+function render(input,result){
+  const {rows,total:t,groups}=result;
+  const demo=Object.keys(sample).every(k=>sample[k]===input[k]);
+  el('badge').textContent=demo?'虚构演示':'本机复核';
+  const title=el('stats');title.replaceChildren();
+  const metrics=[
+    [input.month+' 本月净额',money(t.current),'只计本月入账'],
+    ['所列流水累计净额',money(t.all),'含以前月份，合计 '+rows.length+' 个运单'],
+    ['可比部分总差额',t.pairs?signed(t.net-t.est):'—',t.pairs+' 单可比，'+t.diff+' 单有差额'],
+    ['待查运单',t.pending+' 单',groups.size+' 类原因，按运单去重']
+  ];
+  for(const [name,value,hint] of metrics){
+    const stat=add(title,'div','','stat');add(stat,'p',name);add(stat,'b',value);add(stat,'small',hint);
+  }
+  const tips=t.pairs?'可比运单的预估共 '+money(t.est)+' 元，累计净额共 '+money(t.net)+' 元。':'暂无可比运单。';
+  el('tips').textContent=tips+(t.pairs&&t.est===t.net&&t.diff?'合计相同，但有 '+t.diff+' 单的差额相互抵消。':'')+
+    (rows.length>t.pairs?'有 '+(rows.length-t.pairs)+' 单资料不全，未计入可比部分。':'');
+  el('lines').replaceChildren();
+  for(const o of rows){
+    const tr=add(el('lines'),'tr','');tr.dataset.pending=o.flags.length?'yes':'no';
+    add(add(tr,'td',''),'b',o.id);
+    for(const v of [o.est,...Object.values(o.cost).map(v=>o.fees.length?v:null),o.net])add(tr,'td',money(v));
+    add(add(tr,'td',''),'b',signed(o.delta),o.delta>0?'up':o.delta<0?'down':'');
+    add(tr,'td',money(o.fees.length?o.current:null));
+    const label=o.flags.length?o.flags[0]+(o.flags.length>1?' 等 '+o.flags.length+' 项':''):o.delta?'差额有索引':'金额相符';
+    add(add(tr,'td',''),'span',label,o.flags.length?'mark ask':'mark');
+    add(tr,'td','预估 '+(o.row??'—')+' / 流水 '+(o.fees.map(f=>f.row).join('、')||'—'));
+  }
+  el('all').textContent='全部 '+rows.length;el('pending').textContent='只看待查 '+t.pending;filter(false);
+  el('tasks').replaceChildren();
+  if(!groups.size)add(el('tasks'),'p','未命中待查规则，仍请抽查原始凭证。','mute');
+  for(const [name,items] of groups){
+    const row=add(el('tasks'),'div','','item');add(row,'h3',name+' · '+items.length+' 单');
+    const list=add(row,'div','');
+    for(const item of items){const p=add(list,'p','');add(p,'b',item.id);p.append(item.action)}
+  }
+  el('result').hidden=false;el('edit').open=false;
+}
+function invalidate(){
+  el('problem').hidden=true;el('result').hidden=true;el('badge').textContent='待复核';
+  for(const id of ['stats','lines','tips','tasks'])el(id).replaceChildren();
+}
+function calculate(){
+  invalidate();
+  const input={month:el('month').value,estimates:el('est').value,entries:el('bill').value};
+  try{render(input,reconcile(input))}
+  catch(e){el('edit').open=true;el('problem').textContent=e.message;el('problem').hidden=false}
+}
+function clearData(){
+  invalidate();el('edit').open=true;el('month').value='';
+  el('est').value=H1+'\n';el('bill').value=H2+'\n';el('est').focus();
+}
+function reset(){
+  el('month').value=sample.month;el('est').value=sample.estimates;el('bill').value=sample.entries;calculate();
+}
+for(const id of ['month','est','bill'])el(id).addEventListener('input',invalidate);
+el('calc').onclick=calculate;
+el('empty').onclick=el('clear').onclick=()=>{if(el('badge').textContent==='虚构演示'||confirm('清空当前两张表和结果？'))clearData()};
+el('reset').onclick=()=>{if(el('badge').textContent==='虚构演示'||confirm('用虚构示例替换当前数据？'))reset()};
+el('all').onclick=()=>filter(false);el('pending').onclick=()=>filter(true);el('print').onclick=()=>window.print();
+reset();
+</script>
+</body>
+</html>
